@@ -11,18 +11,18 @@
     { "name": "SecurityWeek", "url": "https://www.securityweek.com/feed/", "category": "ciber", "lang": "en" },
     { "name": "Dark Reading", "url": "https://www.darkreading.com/rss.xml", "category": "ciber", "lang": "en" },
 
-    { "name": "Xataka IA", "url": "https://www.xataka.com/tag/inteligencia-artificial/feed", "category": "ia", "lang": "es" },
+    { "name": "Google News · IA", "url": "https://news.google.com/rss/search?q=%22inteligencia+artificial%22+when:2d&hl=es&gl=ES&ceid=ES:es", "category": "ia", "lang": "es" },
     { "name": "MIT Technology Review IA", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "category": "ia", "lang": "en" },
     { "name": "The Verge IA", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "category": "ia", "lang": "en" },
     { "name": "TechCrunch IA", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "category": "ia", "lang": "en" },
-    { "name": "VentureBeat IA", "url": "https://venturebeat.com/category/ai/feed/", "category": "ia", "lang": "en" },
+    { "name": "Ars Technica IA", "url": "https://arstechnica.com/ai/feed/", "category": "ia", "lang": "en" },
     { "name": "Google AI Blog", "url": "https://blog.google/technology/ai/rss/", "category": "ia", "lang": "en" },
 
     { "name": "RedesTelecom", "url": "https://www.redestelecom.es/feed/", "category": "telecom", "lang": "es" },
     { "name": "Xataka Móvil", "url": "https://www.xatakamovil.com/feedburner.xml", "category": "telecom", "lang": "es" },
+    { "name": "Google News · Telecom", "url": "https://news.google.com/rss/search?q=telecomunicaciones+OR+operadoras+OR+5G+OR+fibra+when:2d&hl=es&gl=ES&ceid=ES:es", "category": "telecom", "lang": "es" },
     { "name": "Light Reading", "url": "https://www.lightreading.com/rss.xml", "category": "telecom", "lang": "en" },
-    { "name": "Fierce Network", "url": "https://www.fierce-network.com/rss/xml", "category": "telecom", "lang": "en" },
-    { "name": "RCR Wireless", "url": "https://www.rcrwireless.com/feed", "category": "telecom", "lang": "en" },
+    { "name": "Mobile World Live", "url": "https://www.mobileworldlive.com/feed/", "category": "telecom", "lang": "en" },
 
     { "name": "Cinco Días", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada", "category": "economia", "lang": "es" },
     { "name": "El País Economía", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada", "category": "economia", "lang": "es" },
