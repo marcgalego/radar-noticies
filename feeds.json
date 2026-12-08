@@ -1,0 +1,33 @@
+{
+  "_comment": "Edita esta lista para añadir o quitar fuentes. category: ciber | ia | telecom | economia. lang: es | en.",
+  "max_age_days": 4,
+  "max_per_category": 80,
+  "feeds": [
+    { "name": "Una al Día (Hispasec)", "url": "https://unaaldia.hispasec.com/feed", "category": "ciber", "lang": "es" },
+    { "name": "INCIBE-CERT Avisos", "url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed", "category": "ciber", "lang": "es" },
+    { "name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "category": "ciber", "lang": "en" },
+    { "name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "category": "ciber", "lang": "en" },
+    { "name": "Krebs on Security", "url": "https://krebsonsecurity.com/feed/", "category": "ciber", "lang": "en" },
+    { "name": "SecurityWeek", "url": "https://www.securityweek.com/feed/", "category": "ciber", "lang": "en" },
+    { "name": "Dark Reading", "url": "https://www.darkreading.com/rss.xml", "category": "ciber", "lang": "en" },
+
+    { "name": "Xataka IA", "url": "https://www.xataka.com/tag/inteligencia-artificial/feed", "category": "ia", "lang": "es" },
+    { "name": "MIT Technology Review IA", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "category": "ia", "lang": "en" },
+    { "name": "The Verge IA", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "category": "ia", "lang": "en" },
+    { "name": "TechCrunch IA", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "category": "ia", "lang": "en" },
+    { "name": "VentureBeat IA", "url": "https://venturebeat.com/category/ai/feed/", "category": "ia", "lang": "en" },
+    { "name": "Google AI Blog", "url": "https://blog.google/technology/ai/rss/", "category": "ia", "lang": "en" },
+
+    { "name": "RedesTelecom", "url": "https://www.redestelecom.es/feed/", "category": "telecom", "lang": "es" },
+    { "name": "Xataka Móvil", "url": "https://www.xatakamovil.com/feedburner.xml", "category": "telecom", "lang": "es" },
+    { "name": "Light Reading", "url": "https://www.lightreading.com/rss.xml", "category": "telecom", "lang": "en" },
+    { "name": "Fierce Network", "url": "https://www.fierce-network.com/rss/xml", "category": "telecom", "lang": "en" },
+    { "name": "RCR Wireless", "url": "https://www.rcrwireless.com/feed", "category": "telecom", "lang": "en" },
+
+    { "name": "Cinco Días", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada", "category": "economia", "lang": "es" },
+    { "name": "El País Economía", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada", "category": "economia", "lang": "es" },
+    { "name": "Expansión", "url": "https://e00-expansion.uecdn.es/rss/portada.xml", "category": "economia", "lang": "es" },
+    { "name": "BBC Business", "url": "https://feeds.bbci.co.uk/news/business/rss.xml", "category": "economia", "lang": "en" },
+    { "name": "CNBC Top News", "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html", "category": "economia", "lang": "en" }
+  ]
+}
