@@ -7,9 +7,12 @@ const CATS = [
   { id: "ia", label: "IA", color: "var(--ia)" },
   { id: "telecom", label: "Telecom", color: "var(--telecom)" },
   { id: "economia", label: "Economía", color: "var(--economia)" },
+  { id: "kev", label: "CVE explotadas", color: "var(--kev)" },
+  { id: "papers", label: "Papers", color: "var(--papers)" },
   { id: "saved", label: "Guardadas", color: "var(--saved)" },
 ];
-const CAT_LABEL = { ciber: "Ciberseguridad", ia: "IA", telecom: "Telecom", economia: "Economía" };
+const CAT_LABEL = { ciber: "Ciberseguridad", ia: "IA", telecom: "Telecom", economia: "Economía", kev: "CISA KEV", papers: "Papers" };
+const EXTRA = ["kev", "papers"]; // secciones que no son noticias
 const MAX_READ = 3000;
 
 // --- almacenamiento local (con try/catch: Safari privado puede fallar) ---
@@ -87,13 +90,14 @@ function visibleItems() {
   if (cat === "top") return state.data?.top || [];
   let items = cat === "saved"
     ? Object.values(state.saved).sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    : EXTRA.includes(cat) ? (state.data?.[cat] || [])
     : (state.data?.items || []).filter((i) => cat === "all" || i.category === cat);
-  if (prefs.lang !== "all") items = items.filter((i) => i.lang === prefs.lang);
+  if (prefs.lang !== "all" && !EXTRA.includes(cat) && cat !== "saved") items = items.filter((i) => i.lang === prefs.lang);
   if (prefs.hideRead && cat !== "saved") items = items.filter((i) => !state.read.has(i.id));
   if (q) {
     const words = q.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").split(/\s+/).filter(Boolean);
     items = items.filter((i) => {
-      const hay = (i.title + " " + i.summary + " " + i.source).toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+      const hay = [i.title, i.summary, i.source, i.cve, i.vendor, i.product, i.authors].join(" ").toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
       return words.every((w) => hay.includes(w));
     });
   }
@@ -108,13 +112,47 @@ function renderTabs() {
   $("#tabs").innerHTML = CATS.map((c) => {
     const n = c.id === "saved" ? Object.keys(state.saved).length
       : c.id === "top" ? (state.data?.top || []).filter((i) => !state.read.has(i.id)).length
+      : EXTRA.includes(c.id) ? (state.data?.[c.id] || []).filter((i) => !state.read.has(i.id)).length
       : unread(c.id);
     return `<button class="tab" role="tab" data-cat="${c.id}" aria-selected="${state.cat === c.id}" style="--c:${c.color || "var(--muted)"}">
       ${c.color ? '<span class="dot"></span>' : ""}${c.label}${n ? `<span class="n">${n}</span>` : ""}</button>`;
   }).join("");
 }
 
+function cardKev(i, isRead, isSaved) {
+  const due = i.due ? ` · plazo CISA ${new Date(i.due).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}` : "";
+  return `<a class="card kev${isRead ? " read" : ""}" href="${esc(i.link)}" target="_blank" rel="noopener" data-id="${esc(i.id)}" style="--c:var(--kev)">
+    <div class="body">
+      <div class="meta"><span class="cve">${esc(i.cve)}</span>${i.ransomware ? '<span class="tag-rw">Ransomware</span>' : ""}</div>
+      <h3>${esc(i.vendor)} · ${esc(i.product)}</h3>
+      <p class="clamp3">${esc(i.summary || i.title)}</p>
+      <div class="coverage">Añadida ${timeAgo(i.date).replace("hace ", "hace ")}${due}</div>
+    </div>
+    ${saveBtn(i, isSaved)}
+  </a>`;
+}
+
+function cardPaper(i, isRead, isSaved) {
+  return `<a class="card paper${isRead ? " read" : ""}" href="${esc(i.link)}" target="_blank" rel="noopener" data-id="${esc(i.id)}" style="--c:var(--papers)">
+    <div class="body">
+      <div class="meta"><span class="badge">${esc(i.sublabel || "Paper")}</span>· arXiv · ${timeAgo(i.date)}</div>
+      <h3>${esc(i.title)}</h3>
+      ${i.authors ? `<div class="authors">${esc(i.authors)}</div>` : ""}
+      <p class="clamp3">${esc(i.summary)}</p>
+    </div>
+    ${saveBtn(i, isSaved)}
+  </a>`;
+}
+
+function saveBtn(i, isSaved) {
+  return `<button class="save${isSaved ? " on" : ""}" data-save="${esc(i.id)}" aria-label="Guardar">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>`;
+}
+
 function card(i) {
+  if (i.category === "kev") return cardKev(i, state.read.has(i.id), !!state.saved[i.id]);
+  if (i.category === "papers") return cardPaper(i, state.read.has(i.id), !!state.saved[i.id]);
   const color = CATS.find((c) => c.id === i.category)?.color || "var(--muted)";
   const isRead = state.read.has(i.id);
   const isSaved = !!state.saved[i.id];
@@ -155,6 +193,8 @@ function render() {
     return;
   }
   let html = "", last = null;
+  if (state.cat === "kev") html += `<p class="intro">Vulnerabilidades que CISA ha confirmado que <b>se están explotando</b>. Toca para ver el detalle en NVD.</p>`;
+  if (state.cat === "papers") html += `<p class="intro">Últimos artículos enviados a arXiv en seguridad (cs.CR) y redes (cs.NI).</p>`;
   for (const i of items) {
     const label = dayLabel(i.date);
     if (label !== last) { html += `<div class="day">${label}</div>`; last = label; }
@@ -190,7 +230,8 @@ $("#list").addEventListener("click", (e) => {
     const id = save.dataset.save;
     if (state.saved[id]) { delete state.saved[id]; toast("Quitada de guardadas"); }
     else {
-      const item = (state.data?.items || []).find((i) => i.id === id);
+      const d = state.data || {};
+      const item = [...(d.items || []), ...(d.top || []), ...(d.kev || []), ...(d.papers || [])].find((i) => i.id === id);
       if (item) { state.saved[id] = item; toast("Guardada ★"); }
     }
     store.set("saved", state.saved);
