@@ -1,6 +1,7 @@
 "use strict";
 
 const CATS = [
+  { id: "top", label: "Top 5", color: "var(--saved)" },
   { id: "all", label: "Todo" },
   { id: "ciber", label: "Ciber", color: "var(--ciber)" },
   { id: "ia", label: "IA", color: "var(--ia)" },
@@ -83,6 +84,7 @@ async function load(manual = false) {
 
 function visibleItems() {
   const { cat, q, prefs } = state;
+  if (cat === "top") return state.data?.top || [];
   let items = cat === "saved"
     ? Object.values(state.saved).sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     : (state.data?.items || []).filter((i) => cat === "all" || i.category === cat);
@@ -104,7 +106,9 @@ function renderTabs() {
   const unread = (c) => items.filter((i) => (c === "all" || i.category === c) && !state.read.has(i.id)
     && (state.prefs.lang === "all" || i.lang === state.prefs.lang)).length;
   $("#tabs").innerHTML = CATS.map((c) => {
-    const n = c.id === "saved" ? Object.keys(state.saved).length : unread(c.id);
+    const n = c.id === "saved" ? Object.keys(state.saved).length
+      : c.id === "top" ? (state.data?.top || []).filter((i) => !state.read.has(i.id)).length
+      : unread(c.id);
     return `<button class="tab" role="tab" data-cat="${c.id}" aria-selected="${state.cat === c.id}" style="--c:${c.color || "var(--muted)"}">
       ${c.color ? '<span class="dot"></span>' : ""}${c.label}${n ? `<span class="n">${n}</span>` : ""}</button>`;
   }).join("");
@@ -116,11 +120,15 @@ function card(i) {
   const isSaved = !!state.saved[i.id];
   const img = state.prefs.showImages && i.image
     ? `<img class="thumb" src="${esc(i.image)}" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-  return `<a class="card${isRead ? " read" : ""}" href="${esc(i.link)}" target="_blank" rel="noopener" data-id="${i.id}" style="--c:${color}">
-    <div class="body">
+  const rank = i.rank ? `<span class="rank">${i.rank}</span>` : "";
+  const cov = i.coverage && i.coverage.length > 1
+    ? `<div class="coverage">📰 ${i.coverage.length} fuentes: ${esc(i.coverage.slice(0, 4).join(", "))}${i.coverage.length > 4 ? "…" : ""}</div>` : "";
+  return `<a class="card${isRead ? " read" : ""}${i.rank ? " top" : ""}" href="${esc(i.link)}" target="_blank" rel="noopener" data-id="${i.id}" style="--c:${color}">
+    ${rank}<div class="body">
       <div class="meta"><span class="badge">${CAT_LABEL[i.category] || ""}</span>· ${esc(i.source)} · ${timeAgo(i.date)}</div>
       <h3>${esc(i.title)}</h3>
       ${i.summary ? `<p>${esc(i.summary)}</p>` : ""}
+      ${cov}
     </div>
     ${img}
     <button class="save${isSaved ? " on" : ""}" data-save="${i.id}" aria-label="Guardar">
@@ -135,9 +143,15 @@ function render() {
   $("#updated").textContent = d?.updated ? `Actualizado ${timeAgo(d.updated)}` : "Sin datos";
   const items = visibleItems();
   if (!items.length) {
-    const msg = state.cat === "saved" ? "Aún no has guardado nada.<br>Toca el marcador de una noticia para guardarla."
+    const msg = state.cat === "top" ? "Todavía no hay suficientes noticias de hoy para el Top 5."
+      : state.cat === "saved" ? "Aún no has guardado nada.<br>Toca el marcador de una noticia para guardarla."
       : state.q ? "Nada coincide con tu búsqueda." : state.prefs.hideRead ? "¡Lo has leído todo! 🎉" : "No hay noticias.";
     $("#list").innerHTML = `<div class="empty">${msg}</div>`;
+    return;
+  }
+  if (state.cat === "top") {
+    $("#list").innerHTML = `<div class="day">Lo más relevante de las últimas horas</div>` + items.map(card).join("")
+      + `<p class="note">Ordenado por cuántos medios cubren la historia, palabras clave de peso y lo reciente que es.</p>`;
     return;
   }
   let html = "", last = null;
